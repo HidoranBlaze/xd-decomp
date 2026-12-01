@@ -133,6 +133,12 @@ parser.add_argument(
     action="store_false",
     help="disable progress calculation",
 )
+parser.add_argument(
+    "--no-always-apply",
+    dest="always_apply",
+    action="store_false",
+    help="do not always run dtk dol apply after linking",
+)
 args = parser.parse_args()
 
 config = ProjectConfig()
@@ -236,6 +242,11 @@ elif args.warn == "off":
     cflags_base.append("-W off")
 elif args.warn == "error":
     cflags_base.append("-W error")
+
+if args.non_matching:
+    args.always_apply = False
+else:
+    cflags_base.append("-DMUST_MATCH")
 
 # Metrowerks library flags
 cflags_runtime = [
@@ -1478,11 +1489,11 @@ config.libs = [
 
             # hsdbase_gs
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/wobj.c"),
-            Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/archive.c"),
+            Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/archive.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/bytecode.c", extra_cflags=["-use_lmw_stmw=on"]),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/class.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/cobj.c"),
-            Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/debug.c"),
+            Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/debug.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/displayfunc.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/dobj.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/fobj.c"),
@@ -1510,7 +1521,7 @@ config.libs = [
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/texpdag.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/texpopt.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/tobj.c"),
-            Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/util.c"),
+            Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/util.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/aobj.c"),
         ]
     ),
@@ -1550,6 +1561,17 @@ config.progress_report_args = [
 ]
 
 if args.mode == "configure":
+    if args.always_apply:
+        config.custom_build_steps = {
+            "post-ok": [
+                {
+                    "outputs": "always_apply",
+                    "rule": "phony",
+                    "implicit": ["apply"],
+                }
+            ]
+        }
+
     # Write build.ninja and objdiff.json
     generate_build(config)
 elif args.mode == "progress":

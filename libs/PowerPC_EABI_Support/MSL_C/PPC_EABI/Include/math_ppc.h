@@ -17,6 +17,10 @@
 #endif
 #endif
 
+extern int __fpclassifyd(double);
+extern double __frsqrte(double);
+extern double __fabs(double);
+
 DECL_WEAK int __fpclassifyf(float x)
 {
     switch ((*(int*)&x) & 0x7f800000)
@@ -34,8 +38,6 @@ DECL_WEAK int __fpclassifyf(float x)
     }
     return 4;
 }
-
-double nan(const char* arg) {}
 
 DECL_WEAK float atan2f(float x, float y) {
     return atan2(x, y);
@@ -109,6 +111,10 @@ DECL_WEAK float powf(float f1, float f2) {
 
 DECL_WEAK double fabs(double f) {
     return __fabs(f);
+}
+
+DECL_WEAK float fabsf(float f) {
+    return (float)fabs((double)f);
 }
 
 DECL_WEAK float logf(float f) {

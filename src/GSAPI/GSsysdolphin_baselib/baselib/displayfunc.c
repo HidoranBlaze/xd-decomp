@@ -11,7 +11,6 @@
 #include "GSAPI/GSsysdolphin_baselib/baselib/pobj.h"
 #include "GSAPI/GSsysdolphin_baselib/baselib/state.h"
 #include "GSAPI/GSsysdolphin_baselib/baselib/tev.h"
-#include "GSAPI/GSsysdolphin_baselib/baselib/util.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 

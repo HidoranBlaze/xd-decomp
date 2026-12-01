@@ -3,10 +3,6 @@
 #include "GSAPI/GSsysdolphin_baselib/baselib/debug.h"
 #include <dolphin/gx.h>
 
-Mtx HSD_identityMtx = { { 1.0f, 0, 0, 0 },
-                        { 0, 1.0f, 0, 0 },
-                        { 0, 0, 1.0f, 0 } };
-
 void HSD_MulColor(GXColor* arg0, GXColor* arg1, GXColor* dest)
 {
     dest->r = (arg0->r * arg1->r) / 255U;

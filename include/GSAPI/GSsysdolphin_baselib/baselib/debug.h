@@ -34,5 +34,6 @@ ATTRIBUTE_NORETURN void HSD_Panic(const char*, u32, const char*);
 
 void HSD_SetReportCallback(ReportCallback cb);
 void HSD_SetPanicCallback(PanicCallback cb);
+void HSD_SaveContext(void);
 
 #endif

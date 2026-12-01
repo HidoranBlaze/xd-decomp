@@ -8,6 +8,9 @@
 #include <dolphin/mtx.h>
 #include <GSAPI/GSsysdolphin_baselib/baselib/objalloc.h>
 
+/// variables
+extern Mtx HSD_identityMtx;
+
 #define VEC2_SQ_LEN(v) ((SQ((v).x) + SQ((v).y)))
 #define VEC3_SQ_LEN(v) ((SQ((v).x) + SQ((v).y) + SQ((v).z)))
 

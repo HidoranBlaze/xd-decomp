@@ -14,9 +14,6 @@ void HSD_MulColor(GXColor* arg0, GXColor* arg1, GXColor* dest);
 u32 HSD_GetNbBits(u32 arg0);
 s32 HSD_Index2PosNrmMtx(u32 arg0);
 
-/// variables
-extern Mtx HSD_identityMtx;
-
 #define DEG_TO_RAD_CALC 0.017453292519943295
 #define RAD_TO_DEG_CALC 57.29577951308232
 

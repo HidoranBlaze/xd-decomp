@@ -2,6 +2,10 @@
 
 #include "GSAPI/GSsysdolphin_baselib/baselib/debug.h"
 
+Mtx HSD_identityMtx = { { 1.0f, 0, 0, 0 },
+                        { 0, 1.0f, 0, 0 },
+                        { 0, 0, 1.0f, 0 } };
+
 HSD_ObjAllocData vec_alloc_data;
 HSD_ObjAllocData mtx_alloc_data;
 
