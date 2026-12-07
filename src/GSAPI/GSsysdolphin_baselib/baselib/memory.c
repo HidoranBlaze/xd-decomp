@@ -10,8 +10,7 @@ HSD_MemCallbacks __mem_cb;
 void _HSD_MemSetCallbacks(HSD_MemCallbacks* callbacks, int size)
 {
     HSD_ASSERT(19, size == sizeof(__mem_cb));
-    __mem_cb.alloc_func = callbacks->alloc_func;
-    __mem_cb.free_func = callbacks->free_func;
+    __mem_cb = *callbacks;
 }
 
 int _HSD_MemCheckOwn(void* ptr)

@@ -1504,7 +1504,7 @@ config.libs = [
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/jobj.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/list.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/lobj.c"),
-            Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/memory.c"),
+            Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/memory.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/mobj.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/mtx.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/objalloc.c"),

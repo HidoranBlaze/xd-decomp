@@ -11,8 +11,6 @@ typedef struct _HSD_MemCallbacks { // 0x14 bytes
     int (*own_func)(void *); // 0x10
 } HSD_MemCallbacks;
 
-typedef void *(*HSD_MemAllocFunc)(unsigned long, unsigned long, unsigned long);
-
 void HSD_Free(void* ptr);
 void* HSD_Alloc(u32);
 
