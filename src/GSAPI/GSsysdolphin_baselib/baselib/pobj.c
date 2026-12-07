@@ -265,7 +265,7 @@ static HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
     shape_set->normal_desc = sdesc->normal_desc;
     shape_set->normal_idx_list = sdesc->normal_idx_list;
     if (shape_set->flags & SHAPESET_ADDITIVE) {
-        shape_set->blend.bp = HSD_MemAlloc(shape_set->nb_shape * sizeof(f32));
+        shape_set->blend.bp = HSD_Alloc(shape_set->nb_shape * sizeof(f32));
         for (i = 0; i < shape_set->nb_shape; i++) {
             shape_set->blend.bp[i] = 0.0f;
         }
@@ -834,12 +834,12 @@ static void drawShapeAnim(HSD_PObj* pobj)
 
     if (vertex_buffer_size == 0) {
         vertex_buffer_size = HSD_DEFAULT_MAX_SHAPE_VERTICES;
-        vertex_buffer = HSD_MemAlloc(vertex_buffer_size * sizeof(f32[3]));
+        vertex_buffer = HSD_Alloc(vertex_buffer_size * sizeof(f32[3]));
     }
     HSD_ASSERT(1407, vertex_buffer_size >= shape_set->nb_vertex_index);
     if (shape_set->normal_desc && normal_buffer_size == 0) {
         normal_buffer_size = HSD_DEFAULT_MAX_SHAPE_NORMALS;
-        normal_buffer = HSD_MemAlloc(normal_buffer_size * sizeof(f32[3]));
+        normal_buffer = HSD_Alloc(normal_buffer_size * sizeof(f32[3]));
     }
 
     if (shape_set->normal_desc) {

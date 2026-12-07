@@ -37,6 +37,11 @@ extern HSD_WObjInfo hsdWObj;
 
 #define HSD_WOBJ_INFO(i) ((HSD_WObjInfo*) (i))
 #define HSD_WOBJ_METHOD(o) HSD_WOBJ_INFO(HSD_OBJECT_METHOD(o))
+#define WOBJ_ANIM (1<<8)
+#define WOBJ_DIRTY (1<<1)
+#define WOBJ_NEED_GLOBALIZE (1<<0)
+
+#define wobj_dirty(wobj) ((wobj)->flags&WOBJ_DIRTY)
 
 static inline void HSD_WObjUnref(HSD_WObj* wobj)
 {

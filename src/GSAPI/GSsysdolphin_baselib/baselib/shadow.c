@@ -124,7 +124,7 @@ void HSD_ShadowSetSize(HSD_Shadow* shadow, u16 width, u16 height)
 
         size = GXGetTexBufferSize(width, height, GX_TF_I4, GX_FALSE, 0);
         HSD_ASSERT(0x122, size > 0);
-        idesc->image_ptr = HSD_MemAlloc(size);
+        idesc->image_ptr = HSD_Alloc(size);
         idesc->width = width;
         idesc->height = height;
 

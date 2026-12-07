@@ -1491,7 +1491,7 @@ config.libs = [
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/wobj.c"),
             Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/archive.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/bytecode.c", extra_cflags=["-use_lmw_stmw=on"]),
-            Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/class.c"),
+            Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/class.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/cobj.c"),
             Object(Matching, "GSAPI/GSsysdolphin_baselib/baselib/debug.c"),
             Object(NonMatching, "GSAPI/GSsysdolphin_baselib/baselib/displayfunc.c"),

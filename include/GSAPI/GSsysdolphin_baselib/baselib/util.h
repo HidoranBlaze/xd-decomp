@@ -3,8 +3,6 @@
 
 #include <GSAPI/GSsysdolphin_baselib/platform.h>
 
-#include <stdlib.h>
-
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <GSAPI/GSsysdolphin_baselib/baselib/mtx.h>
@@ -17,24 +15,36 @@ s32 HSD_Index2PosNrmMtx(u32 arg0);
 #define DEG_TO_RAD_CALC 0.017453292519943295
 #define RAD_TO_DEG_CALC 57.29577951308232
 
-static inline int vec_normalize_check(Vec3* src, Vec3* dst)
+static inline float acosf_clamp(float x)
 {
-    if (!src || !dst) {
-        return -1;
-    }
-    if (fabs(src->x) <= FLT_MIN && fabs(src->y) <= FLT_MIN &&
-        fabs(src->z) <= FLT_MIN)
+    if (x >= 1)
     {
-        return -1;
+        return 0;
+    } else if (x <= -1)
+    {
+        return M_PI_F;
+    } else {
+        return acosf(x);
     }
-    PSVECNormalize(src, dst);
-    return 0;
 }
 
-static inline f32 atan2f_check(s8 y, s8 x)
+static inline float asinf_clamp(float x)
 {
-    if (abs(x) == 0.0) {
-        return y >= 0 ? 1.5707963267948966 : -1.5707963267948966;
+    if (x >= 1)
+    {
+        return M_PI_2_F;
+    } else if (x <= -1)
+    {
+        return -M_PI_2_F;
+    } else {
+        return asinf(x);
+    }
+}
+
+static inline float atan2f_check(float y, float x)
+{
+    if (x == 0.0F) {
+        return y >= 0 ? M_PI_2_F : -M_PI_2_F;
     } else {
         return atan2f(y, x);
     }

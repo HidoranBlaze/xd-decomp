@@ -9,6 +9,7 @@
 
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/mtx.h>
+#include <GSAPI/GSsysdolphin_baselib/baselib/mtx.h>
 #include <GSAPI/GSsysdolphin_baselib/baselib/object.h>
 
 #define PROJ_PERSPECTIVE 1
@@ -136,6 +137,7 @@ ASSERT_SIZE(HSD_CObjDesc, 0x40);
 struct HSD_CObjInfo {
     HSD_ObjInfo parent;
     int (*load)(HSD_CObj* cobj, HSD_CObjDesc* desc);
+    void (*update)(void* obj, int type, HSD_ObjData* val);
 };
 
 struct HSD_CameraAnim {
@@ -149,6 +151,30 @@ typedef struct _cobj_Unk1 cobj_Unk1;
 #define HSD_COBJ(o) ((HSD_CObj*) (o))
 #define HSD_COBJ_INFO(i) ((HSD_CObjInfo*) (i))
 #define HSD_COBJ_METHOD(o) HSD_COBJ_INFO(HSD_OBJECT_METHOD(o))
+
+#define COBJ_ANIM (1<<6)
+#define COBJ_INV_MTX_DIRTY (1<<31)
+#define COBJ_MTX_DIRTY (1<<30)
+#define COBJ_USER_DEFINED_MTX (1<<1)
+#define COBJ_USE_UPVECTOR (1<<0)
+
+#define HSD_A_C_ATP 8
+#define HSD_A_C_ATX 5
+#define HSD_A_C_ATY 6
+#define HSD_A_C_ATZ 7
+#define HSD_A_C_EYEP 4
+#define HSD_A_C_EYEX 1
+#define HSD_A_C_EYEY 2
+#define HSD_A_C_EYEZ 3
+#define HSD_A_C_FAR 12
+#define HSD_A_C_FOVY 10
+#define HSD_A_C_NEAR 11
+#define HSD_A_C_ROLL 9
+
+#define cobj_type(cobj) ((cobj)->flags&COBJ_MASK)
+#define cobj_use_upvector(cobj) ((cobj)->flags&COBJ_USE_UPVECTOR)
+#define cobj_mtx_dirty(cobj) ((cobj)->flags&COBJ_MTX_DIRTY)
+#define cobj_inv_mtx_dirty(cobj) ((cobj)->flags&COBJ_INV_MTX_DIRTY)
 
 void HSD_CObjEraseScreen(HSD_CObj* cobj, s32 enable_color, s32 enable_alpha,
                          s32 enable_depth);
@@ -172,7 +198,7 @@ void HSD_CObjRemoveAnimByFlags(HSD_CObj* cobj, u32 flags);
 void HSD_CObjAddAnim(HSD_CObj* cobj, HSD_CameraAnim* canim);
 void HSD_CObjAnim(HSD_CObj* cobj);
 void HSD_CObjReqAnim(HSD_CObj* cobj, f32 startframe);
-GXProjectionType makeProjectionMtx(HSD_CObj* cobj, Mtx44 mtx);
+GXProjectionType HSD_CObjMakeProjectionMtx(HSD_CObj* cobj, Mtx44 mtx);
 void HSD_CObjSetupViewingMtx(HSD_CObj* cobj);
 f32 HSD_CObjGetEyeDistance(HSD_CObj* cobj);
 void HSD_CObjSetUpVector(HSD_CObj* cobj, Vec3* up);
@@ -184,6 +210,21 @@ MtxPtr HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObj* cobj);
 MtxPtr HSD_CObjGetViewingMtxPtr(HSD_CObj* cobj);
 MtxPtr HSD_CObjGetInvViewingMtxPtr(HSD_CObj* cobj);
 void HSD_CObjSetRoll(HSD_CObj* cobj, f32);
+
+static inline int vec_normalize_check(Vec3* src, Vec3* dst)
+{
+    if (!src || !dst) {
+        return -1;
+    }
+    if (fabs(src->x) <= FLT_MIN && fabs(src->y) <= FLT_MIN &&
+        fabs(src->z) <= FLT_MIN)
+    {
+        return -1;
+    }
+    PSVECNormalize(src, dst);
+    return 0;
+}
+
 f32 HSD_CObjGetFov(HSD_CObj* cobj);
 void HSD_CObjSetFov(HSD_CObj*, f32);
 f32 HSD_CObjGetAspect(HSD_CObj* cobj);
@@ -219,7 +260,6 @@ void HSD_CObjClearFlags(HSD_CObj*, u32);
 HSD_CObj* HSD_CObjGetCurrent(void);
 void HSD_CObjInit(HSD_CObj* cobj, HSD_CObjDesc* desc);
 HSD_CObj* HSD_CObjLoadDesc(HSD_CObjDesc* desc);
-void HSD_CObjSetDefaultClass(HSD_ClassInfo* info);
 
 static inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj* cobj)
 {

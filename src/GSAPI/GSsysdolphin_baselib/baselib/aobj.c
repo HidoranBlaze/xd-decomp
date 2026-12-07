@@ -1,6 +1,5 @@
 #include "GSAPI/GSsysdolphin_baselib/baselib/aobj.h"
 
-#include <math.h>
 #include <stdarg.h>
 #include <string.h>
 

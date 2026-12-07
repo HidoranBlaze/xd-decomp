@@ -708,7 +708,7 @@ static void expEvaluate(HSD_Exp* exp, u32 type, void* obj,
         if (arg_buf_size == 0) {
             arg_buf_size = 100;
         }
-        arg_buf = HSD_MemAlloc(arg_buf_size * sizeof(float));
+        arg_buf = HSD_Alloc(arg_buf_size * sizeof(float));
     }
     if (arg_buf_size < exp->nb_args) {
         OSReport(

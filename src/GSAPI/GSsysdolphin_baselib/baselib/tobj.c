@@ -77,7 +77,7 @@ void HSD_TObjAddAnim(HSD_TObj* tobj, HSD_TexAnim* texanim)
             }
 
             if (ta->n_tluttbl) {
-                tobj->tluttbl = HSD_MemAlloc((s32) sizeof(HSD_Tlut*) *
+                tobj->tluttbl = HSD_Alloc((s32) sizeof(HSD_Tlut*) *
                                              (ta->n_tluttbl + 1));
                 for (i = 0; i < ta->n_tluttbl; i++) {
                     tobj->tluttbl[i] = HSD_TlutLoadDesc(ta->tluttbl[i]);

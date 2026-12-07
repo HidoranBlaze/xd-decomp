@@ -11,23 +11,16 @@
 void _hsdClassInfoInit(void);
 HSD_ClassInfo hsdClass = { _hsdClassInfoInit };
 
-static HSD_MemoryEntry** memory_list;
+static HSD_Hash* info_hash;
 static s32 nb_memory_list;
-static HSD_Hash* current_hash;
+static HSD_MemoryEntry** memory_list;
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma dont_inline on
-#endif
 void ClassInfoInit(HSD_ClassInfo* info)
 {
     if ((info->head.flags & 1) == 0) {
         (*info->head.info_init)();
     }
 }
-#ifdef MUST_MATCH
-#pragma pop
-#endif
 
 void hsdInitClassInfo(HSD_ClassInfo* class_info, HSD_ClassInfo* parent_info,
                       char* base_class_library, char* type, s32 info_size,
@@ -48,8 +41,8 @@ void hsdInitClassInfo(HSD_ClassInfo* class_info, HSD_ClassInfo* parent_info,
         if ((parent_info->head.flags & 1) == 0) {
             (*parent_info->head.info_init)();
         }
-        HSD_ASSERT(94, class_info->head.obj_size >= parent_info->head.obj_size);
-        HSD_ASSERT(95, class_info->head.info_size >= parent_info->head.info_size);
+        HSD_ASSERT(102, class_info->head.obj_size >= parent_info->head.obj_size);
+        HSD_ASSERT(103, class_info->head.info_size >= parent_info->head.info_size);
         memcpy(&class_info->alloc, &parent_info->alloc,
                parent_info->head.info_size - sizeof(HSD_ClassInfoHead));
         class_info->head.next = parent_info->head.child;
@@ -57,190 +50,14 @@ void hsdInitClassInfo(HSD_ClassInfo* class_info, HSD_ClassInfo* parent_info,
     }
 }
 
-void OSReport_PrintSpaces(s32 count)
-{
-    s32 i;
-
-    for (i = 0; i < count; i++) {
-        OSReport(" ");
-    }
-}
-
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused1[] = "entry %d <null>\n";
-static char unused2[] = "entry %d - %d <null>\n";
-static char unused3[] = "entry %d(%d)";
-static char unused4[] = "  nb_alloc %d nb_free %d\n";
-#pragma pop
-#endif
-
-HSD_MemoryEntry* GetMemoryEntry(s32 idx)
-{
-    HSD_ASSERT(171, idx >= 0);
-
-    if (idx >= nb_memory_list) {
-        if (nb_memory_list ==
-            0) { // In this case, it's uninitialized and allocs the array
-            s32 new_nb;
-
-            for (new_nb = 32; idx >= new_nb; new_nb *= 2) {
-            }
-            memory_list = HSD_MemAlloc(new_nb * sizeof(*memory_list));
-            if (memory_list == NULL) {
-                return NULL;
-            }
-            memset(memory_list, 0, new_nb * sizeof(*memory_list));
-            nb_memory_list = new_nb;
-        } else { // Resizes the array
-            HSD_MemoryEntry** old_list;
-            HSD_MemoryEntry** new_list;
-            s32 old_nb, new_nb;
-
-            new_nb = nb_memory_list * 2;
-            while (idx >= new_nb) {
-                new_nb *= 2;
-            }
-
-            new_list = HSD_MemAlloc(sizeof(*memory_list) * new_nb);
-            if (new_list == NULL) {
-                return NULL;
-            }
-
-            memcpy(new_list, memory_list,
-                   sizeof(*memory_list) * nb_memory_list);
-            memset(&new_list[nb_memory_list], 0,
-                   4 * (new_nb -
-                        nb_memory_list)); // You start *after* existing ptrs
-                                          // and make sure memory is zero'd
-
-            old_list = memory_list;
-            old_nb = OSRoundDown32B(nb_memory_list * sizeof(*memory_list));
-            memory_list = new_list;
-            nb_memory_list = new_nb;
-
-            hsdFreeMemPiece(old_list, old_nb);
-            memory_list[OSRoundUp32B(old_nb) / 32 - 1]->nb_alloc += 1;
-        }
-    }
-
-    {
-        ssize_t i;
-        bool found;
-        HSD_MemoryEntry* entry;
-        size_t size = idx * 4;
-        if (memory_list[idx] == NULL) {
-            entry = HSD_MemAlloc(sizeof(HSD_MemoryEntry));
-            if (entry == NULL) {
-                return NULL;
-            }
-            memset(entry, 0, sizeof(HSD_MemoryEntry));
-            entry->size = (idx + 1) * 32;
-            memory_list[idx] = entry;
-
-            found = false;
-            for (i = idx - 1; i >= 0; --i) {
-                if (memory_list[i] != NULL) {
-                    found = true;
-                    entry->next = memory_list[i]->next;
-                    memory_list[i]->next = entry;
-                    break;
-                }
-            }
-            if (found == false) {
-                for (i = idx + 1; i < nb_memory_list; i++) {
-                    if (memory_list[i] != NULL) {
-                        entry->next = memory_list[i];
-                        break;
-                    }
-                }
-            }
-        }
-        return memory_list[idx];
-    }
-}
-
 void* hsdAllocMemPiece(s32 size)
 {
-    HSD_FreeList* temp_r3_2;
-    HSD_FreeList* temp_r4;
-    HSD_FreeList* temp_r4_2;
-    HSD_FreeList* temp_r5;
-    HSD_MemoryEntry* temp_r3_3;
-    HSD_MemoryEntry* temp_r3_4;
-    HSD_MemoryEntry* var_r28;
-    HSD_MemoryEntry* var_r30;
-    s32 temp_r28;
-    s32 temp_r29;
-    void* temp_r3;
-
-    temp_r29 = (size + 0x1F) / 32 - 1;
-    temp_r3_3 = GetMemoryEntry((size + 0x1F) / 32 - 1);
-    if (temp_r3_3 == NULL) {
-        return NULL;
-    }
-    if ((temp_r3_2 = temp_r3_3->free_list)) {
-        temp_r3_3->free_list = temp_r3_2->next;
-        temp_r3_3->nb_free -= 1;
-        return temp_r3_2;
-    }
-    var_r28 = temp_r3_3->next;
-    while (var_r28 != NULL) {
-        if (var_r28->free_list != NULL) {
-            temp_r3_4 = GetMemoryEntry(
-                (s32) (var_r28->size - temp_r3_3->size + 0x1F) / 32 - 1);
-            if (temp_r3_4 == NULL) {
-                return NULL;
-            }
-            temp_r5 = var_r28->free_list;
-            var_r28->free_list = var_r28->free_list->next;
-            var_r28->nb_free -= 1;
-            var_r28->nb_alloc -= 1;
-            temp_r4_2 = (void*) ((char*) temp_r5 + temp_r3_3->size);
-            temp_r4_2->next = temp_r3_4->free_list;
-            temp_r3_4->free_list = temp_r4_2;
-            temp_r3_4->nb_alloc += 1;
-            temp_r3_4->nb_free += 1;
-            temp_r3_3->nb_alloc += 1;
-            return temp_r5;
-        }
-        var_r28 = var_r28->next;
-    }
-    temp_r28 = (nb_memory_list - temp_r29) - 2;
-    temp_r29 = temp_r28;
-    if (temp_r29 >= 0) {
-        var_r30 = GetMemoryEntry(temp_r29);
-        if (var_r30 == NULL) {
-            return NULL;
-        }
-    }
-    temp_r3 = HSD_MemAlloc(nb_memory_list * 32);
-    if (temp_r3 == NULL) {
-        return NULL;
-    }
-    if (temp_r28 >= 0) {
-        temp_r4 = (void*) ((char*) temp_r3 + temp_r3_3->size);
-        temp_r4->next = var_r30->free_list;
-        var_r30->free_list = temp_r4;
-        var_r30->nb_alloc += 1;
-        var_r30->nb_free += 1;
-    }
-    temp_r3_3->nb_alloc += 1;
-    return temp_r3;
+    return HSD_Alloc(size);
 }
 
 void hsdFreeMemPiece(void* mem, s32 size)
 {
-    HSD_MemoryEntry* entry;
-    HSD_FreeList* piece = (HSD_FreeList*) mem;
-
-    if (mem != NULL) {
-        entry = GetMemoryEntry((size + 31) / 32 - 1);
-        piece->next = entry->free_list;
-        entry->free_list = piece;
-        entry->nb_free += 1;
-    }
+    HSD_Free(mem);
 }
 
 /// _hsdClassAlloc
@@ -277,7 +94,7 @@ void _hsdClassAmnesia(HSD_ClassInfo* info)
     if (info == &hsdClass) {
         nb_memory_list = 0;
         memory_list = NULL;
-        current_hash = NULL;
+        info_hash = NULL;
     }
 }
 
@@ -325,71 +142,19 @@ static inline HSD_ClassInfo* HSD_PushClassInfo(HSD_ClassInfo* class_info)
     return ret = class_info;
 }
 
-static inline bool hsdChangeClass_inline(HSD_Obj* object,
-                                         HSD_ClassInfo* class_info)
-{
-    HSD_ClassInfo* var_r29;
-    HSD_ClassInfo* var_r28;
-
-    HSD_ASSERT(0x249, object);
-    HSD_ASSERT(0x24A, class_info);
-    var_r29 = HSD_GetClassInfo(object);
-    !var_r29;
-    var_r28 = HSD_PushClassInfo(class_info);
-    if (!(var_r28->head.flags & 1)) {
-        var_r28->head.info_init();
-    }
-    if (var_r29->head.obj_size != var_r28->head.obj_size) {
-        return false;
-    }
-    while (var_r29->head.parent != NULL &&
-           var_r29->head.parent->head.obj_size == var_r29->head.obj_size)
-    {
-        var_r29 = var_r29->head.parent;
-    }
-    while (var_r28->head.parent != NULL &&
-           var_r28->head.parent->head.obj_size == var_r28->head.obj_size)
-    {
-        var_r28 = var_r28->head.parent;
-    }
-    if (var_r29 == var_r28) {
-        var_r29->head.nb_exist--;
-        class_info->head.nb_exist++;
-        if (class_info->head.nb_exist > class_info->head.nb_peak) {
-            class_info->head.nb_peak = class_info->head.nb_exist;
-        }
-        object->parent.class_info = class_info;
-        return true;
-    }
-    return false;
-}
-
-bool hsdChangeClass(void* object, void* class_info)
-{
-    return hsdChangeClass_inline(object, class_info);
-}
-
 bool hsdIsDescendantOf(void* info, void* p)
 {
     HSD_ClassInfo* var_r31;
-    HSD_ClassInfo* cls = (HSD_ClassInfo*) p;
+    HSD_ClassInfo* cls = HSD_CLASS_INFO(p);
 
     if (info == NULL || p == NULL) {
         return false;
     }
 
-    var_r31 =
-#ifdef MUST_MATCH
-        var_r31 =
-#endif
-            info;
+    var_r31 = HSD_CLASS_INFO(info);
 
-    if (!(HSD_CLASS_INFO(info)->head.flags & 1)) {
-        var_r31->head.info_init();
-    }
-    if (!(cls->head.flags & 1)) {
-        cls->head.info_init();
-    }
+    ClassInfoInit(var_r31);
+    ClassInfoInit(cls);
     while (var_r31 != NULL) {
         if (var_r31 == cls) {
             return true;
@@ -407,9 +172,7 @@ bool hsdObjIsDescendantOf(HSD_Obj* o, HSD_ClassInfo* p)
         return false;
     }
     info = o->parent.class_info;
-    if (!(p->head.flags & 1)) {
-        p->head.info_init();
-    }
+    ClassInfoInit(p);
     while (info != NULL) {
         if (info == p) {
             return true;
@@ -463,7 +226,7 @@ void hsdForgetClassLibrary(const char* library_name)
         return;
     }
     if (strcmp(library_name, hsdClass.head.library_name) == 0) {
-        current_hash = NULL;
+        info_hash = NULL;
         ForgetClassLibraryReal(&hsdClass);
     } else {
         ForgetClassLibraryChild(library_name, &hsdClass);
@@ -472,42 +235,8 @@ void hsdForgetClassLibrary(const char* library_name)
 
 HSD_ClassInfo* hsdSearchClassInfo(const char* class_name)
 {
-    if (current_hash != NULL) {
-        return HSD_HashSearch(current_hash, (void*) class_name, 0);
+    if (info_hash != NULL) {
+        return HSD_HashSearch(info_hash, (void*) class_name, 0);
     }
     return NULL;
-}
-
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused5[] = "info_hash";
-#pragma pop
-#endif
-
-void DumpClassStat(HSD_ClassInfo* info, s32 level)
-{
-    OSReport_PrintSpaces(level);
-    OSReport("<class %s>\n", info->head.class_name);
-    OSReport_PrintSpaces(level);
-    OSReport("    info %d object %d nb_exist %d nb_peak %d\n",
-             info->head.info_size, info->head.obj_size, info->head.nb_exist,
-             info->head.nb_peak);
-}
-
-void hsdDumpClassStat(HSD_ClassInfo* info, bool recursive, s32 level)
-{
-    if (info == NULL) {
-        hsdDumpClassStat(&hsdClass, true, level);
-    } else if (info->head.flags & 1) {
-        DumpClassStat(info, level);
-        if (recursive) {
-            level += 2;
-            info = info->head.child;
-            while (info != NULL) {
-                hsdDumpClassStat(info, true, level);
-                info = info->head.next;
-            }
-        }
-    }
 }
